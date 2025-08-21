@@ -23,12 +23,13 @@ export default function ConfirmPassword() {
         <GuestLayout>
             <Head title="Confirm Password" />
 
-            <div className="mb-4 text-sm text-gray-600">
-                This is a secure area of the application. Please confirm your
-                password before continuing.
-            </div>
+            <div className="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
+                <div className="mb-4 text-sm text-gray-600">
+                    This is a secure area of the application. Please confirm your
+                    password before continuing.
+                </div>
 
-            <form onSubmit={submit}>
+                <form onSubmit={submit}>
                 <div className="mt-4">
                     <InputLabel htmlFor="password" value="Password" />
 
@@ -51,6 +52,7 @@ export default function ConfirmPassword() {
                     </PrimaryButton>
                 </div>
             </form>
+            </div>
         </GuestLayout>
     );
 }
