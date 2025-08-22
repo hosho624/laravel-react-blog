@@ -49,7 +49,7 @@ export default function Show({ auth, post }: ShowPostProps) {
                                     {post.images.map((image) => (
                                         <img
                                             key={image.id}
-                                            src={`/storage/${image.path}`}
+                                            src={image.path}
                                             alt={post.title}
                                             className="w-full h-64 object-cover rounded-md"
                                         />
