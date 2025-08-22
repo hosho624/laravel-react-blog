@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\CommentController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -21,6 +22,9 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{post}', [PostController::class, 'update'])->name('update');
         Route::delete('/{post}', [PostController::class, 'destroy'])->name('destroy');
         Route::get('/myposts', [PostController::class, 'myPosts'])->name('myPosts');
+
+        // Comment Routes
+        Route::post('/{post}/comments', [CommentController::class, 'store'])->name('comments.store');
     });
 });
 

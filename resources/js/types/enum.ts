@@ -1,5 +1,5 @@
 export enum PostStatus {
-    DRAFT = 1,
-    PUBLISHED = 2,
-    ARCHIVED = 3,
+    DRAFT = 0,
+    PUBLISHED = 1,
+    ARCHIVED = 2,
 }

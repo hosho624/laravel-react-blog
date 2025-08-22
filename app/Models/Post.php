@@ -40,4 +40,12 @@ class Post extends Model
     {
         return $this->hasMany(PostImage::class);
     }
+
+    /**
+     * Get all of the comments for the post.
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
 }

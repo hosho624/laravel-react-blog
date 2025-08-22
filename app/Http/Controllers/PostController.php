@@ -44,7 +44,7 @@ class PostController extends Controller
      */
     public function show(Post $post)
     {
-        $post->load(['user', 'tags', 'images']);
+        $post->load(['user', 'tags', 'images', 'comments.user']);
         return Inertia::render('Posts/Show', [
             'post' => $post,
         ]);

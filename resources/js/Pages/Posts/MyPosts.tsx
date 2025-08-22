@@ -23,7 +23,12 @@ export default function MyPosts({ auth, posts, filterStatus }: MyPostsProps) {
     const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const newStatus = e.target.value === '' ? null : parseInt(e.target.value) as PostStatus;
         setStatusFilter(e.target.value === '' ? '' : parseInt(e.target.value) as PostStatus);
-        router.get(route('posts.myPosts'), { status: newStatus }, { preserveState: true });
+
+        const params: { status?: PostStatus } = {};
+        if (newStatus !== null) {
+            params.status = newStatus;
+        }
+        router.get(route('posts.myPosts'), params, { preserveState: true });
     };
 
     const handleDelete = (postId: number) => {

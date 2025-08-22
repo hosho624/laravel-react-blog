@@ -1,10 +1,13 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link } from '@inertiajs/react';
-import { PageProps, Post, PostStatus } from '@/types';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { PageProps, Post } from '@/types';
 import SecondaryButton from '@/Components/SecondaryButton';
-
-
+import PrimaryButton from '@/Components/PrimaryButton';
+import InputLabel from '@/Components/InputLabel';
+import Textarea from '@/Components/Textarea';
+import InputError from '@/Components/InputError';
+import { FormEventHandler } from 'react';
 
 interface ShowPostProps extends PageProps {
     post: Post;
@@ -13,11 +16,21 @@ interface ShowPostProps extends PageProps {
 export default function Show({ auth, post }: ShowPostProps) {
     const Layout = auth.user ? AuthenticatedLayout : GuestLayout;
 
+    const { data, setData, post: postComment, processing, errors, reset } = useForm({
+        body: '',
+    });
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+        postComment(route('posts.comments.store', post.id), {
+            onSuccess: () => reset(),
+        });
+    };
+
     return (
         <Layout user={auth.user} header={
             <div className="flex justify-between items-center">
                 <h2 className="font-semibold text-xl text-gray-800 leading-tight">Post Details</h2>
-                
             </div>
         }>
             <Head title={post.title} />
@@ -36,7 +49,7 @@ export default function Show({ auth, post }: ShowPostProps) {
                                     {post.images.map((image) => (
                                         <img
                                             key={image.id}
-                                            src={image.path}
+                                            src={`/storage/${image.path}`}
                                             alt={post.title}
                                             className="w-full h-64 object-cover rounded-md"
                                         />
@@ -44,22 +57,57 @@ export default function Show({ auth, post }: ShowPostProps) {
                                 </div>
                             )}
 
-                            <div className="prose mb-4">
-                                <p>{post.body}</p>
-                            </div>
+                            <div className="prose max-w-none mb-4" dangerouslySetInnerHTML={{ __html: post.body }} />
 
                             <div className="text-sm text-gray-600 mb-4">
                                 Tags: {post.tags.map(tag => tag.name).join(', ')}
                             </div>
 
-                            {auth.user && (
-                                <div className="mt-6">
-                                    {/* Add comment form here later */}
-                                    <p>Comment section (to be implemented)</p>
-                                </div>
-                            )}
+                            <div className="mt-6 border-t pt-6">
+                                <h3 className="text-xl font-bold mb-4">Comments ({post.comments.length})</h3>
 
-                            <div className="mt-6">
+                                {/* Comment Form */}
+                                {auth.user ? (
+                                    <form onSubmit={submit} className="mb-6">
+                                        <div className="mb-4">
+                                            <InputLabel htmlFor="body" value="Your Comment" />
+                                            <Textarea
+                                                id="body"
+                                                name="body"
+                                                value={data.body}
+                                                className="mt-1 block w-full"
+                                                onChange={(e) => setData('body', e.target.value)}
+                                                rows={3}
+                                                placeholder="Write a comment..."
+                                            />
+                                            <InputError message={errors.body} className="mt-2" />
+                                        </div>
+                                        <PrimaryButton disabled={processing}>Submit Comment</PrimaryButton>
+                                    </form>
+                                ) : (
+                                    <p className="mb-6">
+                                        <Link href={route('login')} className="text-indigo-600 hover:text-indigo-900">Log in</Link> to post a comment.
+                                    </p>
+                                )}
+
+                                {/* Comments List */}
+                                <div className="space-y-4">
+                                    {post.comments.map(comment => (
+                                        <div key={comment.id} className="p-4 bg-gray-50 rounded-lg">
+                                            <div className="font-semibold">{comment.user.name}</div>
+                                            <div className="text-sm text-gray-500 mb-1">
+                                                {new Date(comment.created_at).toLocaleString()}
+                                            </div>
+                                            <p className="text-gray-800">{comment.body}</p>
+                                        </div>
+                                    ))}
+                                    {post.comments.length === 0 && (
+                                        <p>No comments yet. Be the first to comment!</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="mt-6 border-t pt-6 flex items-center space-x-4">
                                 {auth.user && auth.user.id === post.user_id && (
                                     <Link href={route('posts.myPosts')}>
                                         <SecondaryButton>My Posts</SecondaryButton>
