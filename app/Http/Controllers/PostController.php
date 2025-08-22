@@ -1,35 +1,45 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
-use App\Models\Post;
-use App\Models\Tag;
-use Illuminate\Http\Request;
 use App\Http\Requests\PostStoreRequest;
 use App\Http\Requests\PostUpdateRequest;
-use Inertia\Inertia;
+use App\Models\Post;
+use App\Services\PostService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class PostController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * @var PostService
      */
-    public function index(Request $request)
+    protected PostService $postService;
+
+    /**
+     * PostController constructor.
+     *
+     * @param PostService $postService
+     */
+    public function __construct(PostService $postService)
     {
-        $query = Post::with(['user', 'tags', 'images'])->where('status', 1); // Only public posts
+        $this->postService = $postService;
+    }
 
-        if ($request->has('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', '%' . $search . '%')
-                  ->orWhereHas('tags', function ($q) use ($search) {
-                      $q->where('name', 'like', '%' . $search . '%');
-                  });
-            });
-        }
-
-        $posts = $query->latest()->paginate(10);
+    /**
+     * 投稿一覧を表示します。
+     *
+     * @param Request $request
+     * @return Response
+     */
+    public function index(Request $request): Response
+    {
+        $posts = $this->postService->getPublicPosts($request);
 
         return Inertia::render('Welcome', [
             'posts' => $posts,
@@ -40,155 +50,108 @@ class PostController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * 投稿詳細を表示します。
+     *
+     * @param Post $post
+     * @return Response
      */
-    public function show(Post $post)
+    public function show(Post $post): Response
     {
-        $post->load(['user', 'tags', 'images', 'comments.user']);
+        $post = $this->postService->getPostDetail($post);
+
         return Inertia::render('Posts/Show', [
             'post' => $post,
         ]);
     }
 
     /**
-     * Show the form for creating a new resource.
+     * 新規投稿作成フォームを表示します。
+     *
+     * @return Response
      */
-    public function create()
+    public function create(): Response
     {
         return Inertia::render('Posts/Create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * 新しい投稿を保存します。
+     *
+     * @param PostStoreRequest $request
+     * @return RedirectResponse
      */
-    public function store(PostStoreRequest $request)
+    public function store(PostStoreRequest $request): RedirectResponse
     {
-
-        $post = Auth::user()->posts()->create([
-            'title' => $request->title,
-            'body' => $request->body,
-            'status' => $request->status,
-        ]);
-
-        // Handle tags
-        if ($request->tags) {
-            $tagNames = array_map('trim', explode(',', $request->tags));
-            $tagIds = [];
-            foreach ($tagNames as $tagName) {
-                if (!empty($tagName)) {
-                    $tag = Tag::firstOrCreate(['name' => $tagName]);
-                    $tagIds[] = $tag->id;
-                }
-            }
-            $post->tags()->sync($tagIds);
-        }
-
-        // Handle images
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $image) {
-                $path = $image->store('post_images', 'public');
-                $post->images()->create(['path' => $path]);
-            }
-        }
+        $post = $this->postService->createPost($request->validated(), Auth::user());
 
         return redirect()->route('posts.show', $post->id)
             ->with('success', 'Post created successfully.');
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * 投稿編集フォームを表示します。
+     *
+     * @param Post $post
+     * @return Response
      */
-    public function edit(Post $post)
+    public function edit(Post $post): Response
     {
         if (Auth::id() !== $post->user_id) {
             abort(403);
         }
-        $post->load(['tags', 'images']);
+        $post->load(['tags', 'images']); // 編集フォーム表示に必要なリレーションをロード
+
         return Inertia::render('Posts/Edit', [
             'post' => $post,
         ]);
     }
 
     /**
-     * Update the specified resource in storage.
+     * 既存の投稿を更新します。
+     *
+     * @param PostUpdateRequest $request
+     * @param Post $post
+     * @return RedirectResponse
      */
-    public function update(PostUpdateRequest $request, Post $post)
+    public function update(PostUpdateRequest $request, Post $post): RedirectResponse
     {
         if (Auth::id() !== $post->user_id) {
             abort(403);
         }
 
-        $post->update([
-            'title' => $request->title,
-            'body' => $request->body,
-            'status' => $request->status,
-        ]);
-
-        // Handle tags
-        $tagIds = [];
-        if ($request->tags) {
-            $tagNames = array_map('trim', explode(',', $request->tags));
-            foreach ($tagNames as $tagName) {
-                if (!empty($tagName)) {
-                    $tag = Tag::firstOrCreate(['name' => $tagName]);
-                    $tagIds[] = $tag->id;
-                }
-            }
-        }
-        $post->tags()->sync($tagIds);
-
-        // Handle images
-        // Delete removed images
-        $currentImageIds = $post->images->pluck('id')->toArray();
-        $imagesToDelete = array_diff($currentImageIds, $request->existing_image_ids ?? []);
-        foreach ($imagesToDelete as $imageId) {
-            $image = $post->images()->find($imageId);
-            if ($image) {
-                // Optionally delete file from storage
-                // Storage::disk('public')->delete($image->path);
-                $image->delete(); // Soft delete
-            }
-        }
-
-        // Add new images
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $image) {
-                $path = $image->store('post_images', 'public');
-                $post->images()->create(['path' => $path]);
-            }
-        }
+        $this->postService->updatePost($post, $request->validated());
 
         return redirect()->route('posts.show', $post->id)
             ->with('success', 'Post updated successfully.');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * 投稿を削除します。
+     *
+     * @param Post $post
+     * @return RedirectResponse
      */
-    public function destroy(Post $post)
+    public function destroy(Post $post): RedirectResponse
     {
         if (Auth::id() !== $post->user_id) {
             abort(403);
         }
 
-        $post->delete(); // Soft delete
+        $this->postService->deletePost($post);
 
         return redirect()->route('posts.index')
             ->with('success', 'Post deleted successfully.');
     }
 
     /**
-     * Display a listing of the authenticated user's posts.
+     * 認証済みユーザーの投稿一覧を表示します。
+     *
+     * @param Request $request
+     * @return Response
      */
-    public function myPosts(Request $request)
+    public function myPosts(Request $request): Response
     {
-        $query = Auth::user()->posts()->with(['tags', 'images']);
-
-        if ($request->has('status') && in_array($request->status, [0, 1, 2])) {
-            $query->where('status', $request->status);
-        }
-
-        $posts = $query->latest()->paginate(10);
+        $posts = $this->postService->getMyPosts($request, Auth::user());
 
         return Inertia::render('Posts/MyPosts', [
             'posts' => $posts,
