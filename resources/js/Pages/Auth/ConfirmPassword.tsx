@@ -21,17 +21,16 @@ export default function ConfirmPassword() {
 
     return (
         <GuestLayout>
-            <Head title="Confirm Password" />
+            <Head title="パスワードの確認" />
 
             <div className="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
                 <div className="mb-4 text-sm text-gray-600">
-                    This is a secure area of the application. Please confirm your
-                    password before continuing.
+                    ここはアプリケーションの保護された領域です。続行する前にパスワードを確認してください。
                 </div>
 
                 <form onSubmit={submit}>
                 <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
+                    <InputLabel htmlFor="password" value="パスワード" />
 
                     <TextInput
                         id="password"
@@ -48,7 +47,7 @@ export default function ConfirmPassword() {
 
                 <div className="mt-4 flex items-center justify-end">
                     <PrimaryButton className="ms-4" disabled={processing}>
-                        Confirm
+                        確認
                     </PrimaryButton>
                 </div>
             </form>

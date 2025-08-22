@@ -32,7 +32,7 @@ export default function MyPosts({ auth, posts, filterStatus }: MyPostsProps) {
     };
 
     const handleDelete = (postId: number) => {
-        if (confirm('Are you sure you want to delete this post?')) {
+        if (confirm('この投稿を削除してもよろしいですか？')) {
             router.delete(route('posts.destroy', postId));
         }
     };
@@ -54,10 +54,10 @@ export default function MyPosts({ auth, posts, filterStatus }: MyPostsProps) {
         <AuthenticatedLayout
             user={auth.user}
             header={
-                <h2 className="font-semibold text-xl text-gray-800 leading-tight">My Posts</h2>
+                <h2 className="font-semibold text-xl text-gray-800 leading-tight">マイ投稿</h2>
             }
         >
-            <Head title="My Posts" />
+            <Head title="マイ投稿" />
 
             <div className="py-12">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -68,17 +68,17 @@ export default function MyPosts({ auth, posts, filterStatus }: MyPostsProps) {
                                     href={route('posts.create')}
                                     className="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 focus:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150"
                                 >
-                                    Create New Post
+                                    新規投稿作成
                                 </Link>
                                 <select
                                     value={statusFilter}
                                     onChange={handleFilterChange}
                                     className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
                                 >
-                                    <option value="">All Statuses</option>
-                                    <option value={PostStatus.DRAFT}>Draft</option>
-                                    <option value={PostStatus.PUBLISHED}>Published</option>
-                                    <option value={PostStatus.ARCHIVED}>Archived</option>
+                                    <option value="">全てのステータス</option>
+                                    <option value={PostStatus.DRAFT}>下書き</option>
+                                    <option value={PostStatus.PUBLISHED}>公開済み</option>
+                                    <option value={PostStatus.ARCHIVED}>アーカイブ済み</option>
                                 </select>
                             </div>
 
@@ -87,15 +87,23 @@ export default function MyPosts({ auth, posts, filterStatus }: MyPostsProps) {
                                     <table className="min-w-full divide-y divide-gray-200">
                                         <thead className="bg-gray-50">
                                             <tr>
-                                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tags</th>
-                                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">画像</th>
+                                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">タイトル</th>
+                                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ステータス</th>
+                                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">タグ</th>
+                                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
                                             </tr>
                                         </thead>
                                         <tbody className="bg-white divide-y divide-gray-200">
                                             {posts.data.map((post) => (
                                                 <tr key={post.id}>
+                                                    <td className="px-6 py-4 whitespace-nowrap">
+                                                        {post.images && post.images.length > 0 ? (
+                                                            <img src={post.images[0].path} alt="Post Image" className="h-10 w-10 object-cover rounded-full" />
+                                                        ) : (
+                                                            <span className="text-gray-400">画像なし</span>
+                                                        )}
+                                                    </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <Link href={route('posts.show', post.id)} className="text-sm font-medium text-blue-600 hover:text-blue-900">
                                                             {post.title}
@@ -112,13 +120,13 @@ export default function MyPosts({ auth, posts, filterStatus }: MyPostsProps) {
                                                             href={route('posts.edit', post.id)}
                                                             className="text-indigo-600 hover:text-indigo-900 mr-4"
                                                         >
-                                                            Edit
+                                                            編集
                                                         </Link>
                                                         <button
                                                             onClick={() => handleDelete(post.id)}
                                                             className="text-red-600 hover:text-red-900"
                                                         >
-                                                            Delete
+                                                            削除
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -127,7 +135,7 @@ export default function MyPosts({ auth, posts, filterStatus }: MyPostsProps) {
                                     </table>
                                 </div>
                             ) : (
-                                <p className="text-gray-600">No posts found for your account.</p>
+                                <p className="text-gray-600">投稿はありません。</p>
                             )}
 
                             {/* Pagination */}

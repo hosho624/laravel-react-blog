@@ -37,7 +37,7 @@ export default function Authenticated({
                                         href={route('posts.myPosts')}
                                         active={route().current('posts.myPosts')}
                                     >
-                                        My Posts
+                                        マイ投稿
                                     </NavLink>
                                 </div>
                             )}
@@ -74,14 +74,14 @@ export default function Authenticated({
                                         <Dropdown.Link
                                             href={route('profile.edit')}
                                         >
-                                            Profile
+                                            プロフィール
                                         </Dropdown.Link>
                                         <Dropdown.Link
                                             href={route('logout')}
                                             method="post"
                                             as="button"
                                         >
-                                            Log Out
+                                            ログアウト
                                         </Dropdown.Link>
                                     </Dropdown.Content>
                                 </Dropdown>
@@ -142,7 +142,7 @@ export default function Authenticated({
                             href={route('posts.myPosts')}
                             active={route().current('posts.myPosts')}
                         >
-                            My Posts
+                            マイ投稿
                         </ResponsiveNavLink>
                     </div>
 
@@ -158,14 +158,14 @@ export default function Authenticated({
 
                         <div className="mt-3 space-y-1">
                             <ResponsiveNavLink href={route('profile.edit')}>
-                                Profile
+                                プロフィール
                             </ResponsiveNavLink>
                             <ResponsiveNavLink
                                 method="post"
                                 href={route('logout')}
                                 as="button"
                             >
-                                Log Out
+                                ログアウト
                             </ResponsiveNavLink>
                         </div>
                     </div>

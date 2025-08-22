@@ -67,12 +67,12 @@ export default function Edit({ auth, post }: EditPostProps) {
             user={auth.user}
             header={
                 <div className="flex justify-between items-center">
-                    <h2 className="font-semibold text-xl text-gray-800 leading-tight">Edit Post</h2>
+                    <h2 className="font-semibold text-xl text-gray-800 leading-tight">投稿編集</h2>
                     
                 </div>
             }
         >
-            <Head title="Edit Post" />
+            <Head title="投稿編集" />
 
             <div className="py-12">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -80,7 +80,7 @@ export default function Edit({ auth, post }: EditPostProps) {
                         <div className="p-6 text-gray-900">
                             <form onSubmit={submit} className="mt-6 space-y-6">
                                 <div>
-                                    <InputLabel htmlFor="title" value="Title" />
+                                    <InputLabel htmlFor="title" value="タイトル" />
                                     <TextInput
                                         id="title"
                                         type="text"
@@ -96,7 +96,7 @@ export default function Edit({ auth, post }: EditPostProps) {
                                 </div>
 
                                 <div>
-                                    <InputLabel htmlFor="body" value="Body" />
+                                    <InputLabel htmlFor="body" value="本文" />
                                     <textarea
                                         id="body"
                                         name="body"
@@ -109,7 +109,7 @@ export default function Edit({ auth, post }: EditPostProps) {
                                 </div>
 
                                 <div>
-                                    <InputLabel htmlFor="tags" value="Tags (comma-separated)" />
+                                    <InputLabel htmlFor="tags" value="タグ (カンマ区切り)" />
                                     <TextInput
                                         id="tags"
                                         type="text"
@@ -122,7 +122,7 @@ export default function Edit({ auth, post }: EditPostProps) {
                                 </div>
 
                                 <div>
-                                    <InputLabel htmlFor="images" value="Images" />
+                                    <InputLabel htmlFor="images" value="画像" />
                                     <input
                                         id="images"
                                         type="file"
@@ -147,7 +147,7 @@ export default function Edit({ auth, post }: EditPostProps) {
                                                         onClick={() => handleRemoveImage(image.id, `/storage/${image.path}`)}
                                                         className="absolute top-1 right-1 p-1 rounded-full"
                                                     >
-                                                        X
+                                                        削除
                                                     </DangerButton>
                                                 </div>
                                             ))}
@@ -166,7 +166,7 @@ export default function Edit({ auth, post }: EditPostProps) {
                                 </div>
 
                                 <div>
-                                    <InputLabel htmlFor="status" value="Status" />
+                                    <InputLabel htmlFor="status" value="ステータス" />
                                     <select
                                         id="status"
                                         name="status"
@@ -175,18 +175,19 @@ export default function Edit({ auth, post }: EditPostProps) {
                                         onChange={(e) => setData('status', parseInt(e.target.value) as PostStatus)}
                                         required
                                     >
-                                        <option value={PostStatus.DRAFT}>Draft</option>
-                                        <option value={PostStatus.PUBLISHED}>Published</option>
-                                        <option value={PostStatus.ARCHIVED}>Archived</option>
+                                        <option value={PostStatus.DRAFT}>下書き</option>
+                                        <option value={PostStatus.PUBLISHED}>公開済み</option>
+                                        <option value={PostStatus.ARCHIVED}>アーカイブ済み</option>
                                     </select>
                                     <InputError message={errors.status} className="mt-2" />
                                 </div>
 
                                 <div className="flex items-center gap-4">
                                     <Link href={route('posts.myPosts')}>
-                                        <SecondaryButton>My Posts</SecondaryButton>
+                                        <SecondaryButton>マイ投稿</SecondaryButton>
                                     </Link>
-                                    <PrimaryButton disabled={processing}>Update Post</PrimaryButton>
+                                    <PrimaryButton disabled={processing}>投稿を更新</PrimaryButton>
+                                </div>
                                 </div>
                             </form>
                         </div>

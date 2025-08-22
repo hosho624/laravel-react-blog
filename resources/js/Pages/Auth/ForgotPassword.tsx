@@ -18,13 +18,11 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
     return (
         <GuestLayout>
-            <Head title="Forgot Password" />
+            <Head title="パスワードを忘れた場合" />
 
             <div className="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
                 <div className="mb-4 text-sm text-gray-600">
-                    Forgot your password? No problem. Just let us know your email
-                    address and we will email you a password reset link that will
-                    allow you to choose a new one.
+                    パスワードをお忘れですか？ご心配なく。メールアドレスをお知らせいただければ、新しいパスワードを設定するためのパスワードリセットリンクをメールでお送りします。
                 </div>
 
                 {status && (
@@ -48,7 +46,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
                 <div className="mt-4 flex items-center justify-end">
                     <PrimaryButton className="ms-4" disabled={processing}>
-                        Email Password Reset Link
+                        パスワードリセットリンクをメールで送信
                     </PrimaryButton>
                 </div>
             </form>

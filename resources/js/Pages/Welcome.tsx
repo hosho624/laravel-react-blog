@@ -60,9 +60,9 @@ export default function Welcome({ auth, posts, search, canLogin, canRegister }: 
 
     return (
         <Layout {...layoutProps} header={
-            <h2 className="font-semibold text-xl text-gray-800 leading-tight">Public Posts</h2>
+            <h2 className="font-semibold text-xl text-gray-800 leading-tight">公開投稿</h2>
         }>
-            <Head title="Public Posts" />
+            <Head title="公開投稿" />
 
             <div className="py-12">
                 <div className="w-full px-4 sm:px-6 lg:px-0">
@@ -73,14 +73,14 @@ export default function Welcome({ auth, posts, search, canLogin, canRegister }: 
                                     type="text"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    placeholder="Search by title or tag..."
+                                    placeholder="タイトルまたはタグで検索..."
                                     className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm flex-grow"
                                 />
                                 <button
                                     type="submit"
                                     className="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
                                 >
-                                    Search
+                                    検索
                                 </button>
                             </form>
 
@@ -106,16 +106,16 @@ export default function Welcome({ auth, posts, search, canLogin, canRegister }: 
                                                 {post.body}
                                             </p>
                                             <div className="mt-2 text-sm text-gray-500">
-                                                Tags: {post.tags.map(tag => tag.name).join(', ')}
+                                                タグ: {post.tags.map(tag => tag.name).join(', ')}
                                             </div>
                                             <div className="mt-2 text-xs text-gray-400">
-                                                Posted by {post.user.name} on {new Date(post.created_at).toLocaleDateString()}
+                                                投稿者: {post.user.name} ({new Date(post.created_at).toLocaleDateString()})
                                             </div>
                                         </div>
                                     ))}
                                 </div>
                             ) : (
-                                <p className="text-gray-600">No public posts found.</p>
+                                <p className="text-gray-600">公開投稿はありません。</p>
                             )}
 
                             {/* Pagination */}

@@ -30,7 +30,7 @@ export default function Show({ auth, post }: ShowPostProps) {
     return (
         <Layout user={auth.user} header={
             <div className="flex justify-between items-center">
-                <h2 className="font-semibold text-xl text-gray-800 leading-tight">Post Details</h2>
+                <h2 className="font-semibold text-xl text-gray-800 leading-tight">投稿詳細</h2>
             </div>
         }>
             <Head title={post.title} />
@@ -41,7 +41,7 @@ export default function Show({ auth, post }: ShowPostProps) {
                         <div className="p-6 text-gray-900">
                             <h1 className="text-2xl font-bold mb-4">{post.title}</h1>
                             <div className="text-sm text-gray-500 mb-4">
-                                Posted by {post.user.name} on {new Date(post.created_at).toLocaleDateString()}
+                                投稿者: {post.user.name} ({new Date(post.created_at).toLocaleDateString()})
                             </div>
 
                             {post.images.length > 0 && (
@@ -60,17 +60,17 @@ export default function Show({ auth, post }: ShowPostProps) {
                             <div className="prose max-w-none mb-4" dangerouslySetInnerHTML={{ __html: post.body }} />
 
                             <div className="text-sm text-gray-600 mb-4">
-                                Tags: {post.tags.map(tag => tag.name).join(', ')}
+                                タグ: {post.tags.map(tag => tag.name).join(', ')}
                             </div>
 
                             <div className="mt-6 border-t pt-6">
-                                <h3 className="text-xl font-bold mb-4">Comments ({post.comments.length})</h3>
+                                <h3 className="text-xl font-bold mb-4">コメント ({post.comments.length})</h3>
 
                                 {/* Comment Form */}
                                 {auth.user ? (
                                     <form onSubmit={submit} className="mb-6">
                                         <div className="mb-4">
-                                            <InputLabel htmlFor="body" value="Your Comment" />
+                                            <InputLabel htmlFor="body" value="コメント" />
                                             <Textarea
                                                 id="body"
                                                 name="body"
@@ -78,15 +78,15 @@ export default function Show({ auth, post }: ShowPostProps) {
                                                 className="mt-1 block w-full"
                                                 onChange={(e) => setData('body', e.target.value)}
                                                 rows={3}
-                                                placeholder="Write a comment..."
+                                                placeholder="コメントを入力..."
                                             />
                                             <InputError message={errors.body} className="mt-2" />
                                         </div>
-                                        <PrimaryButton disabled={processing}>Submit Comment</PrimaryButton>
+                                        <PrimaryButton disabled={processing}>コメントを送信</PrimaryButton>
                                     </form>
                                 ) : (
                                     <p className="mb-6">
-                                        <Link href={route('login')} className="text-indigo-600 hover:text-indigo-900">Log in</Link> to post a comment.
+                                        <Link href={route('login')} className="text-indigo-600 hover:text-indigo-900">ログイン</Link>してコメントを投稿してください。
                                     </p>
                                 )}
 
@@ -102,7 +102,7 @@ export default function Show({ auth, post }: ShowPostProps) {
                                         </div>
                                     ))}
                                     {post.comments.length === 0 && (
-                                        <p>No comments yet. Be the first to comment!</p>
+                                        <p>まだコメントはありません。最初のコメントを投稿しましょう！</p>
                                     )}
                                 </div>
                             </div>
@@ -110,14 +110,14 @@ export default function Show({ auth, post }: ShowPostProps) {
                             <div className="mt-6 border-t pt-6 flex items-center space-x-4">
                                 {auth.user && auth.user.id === post.user_id && (
                                     <Link href={route('posts.myPosts')}>
-                                        <SecondaryButton>My Posts</SecondaryButton>
+                                        <SecondaryButton>マイ投稿</SecondaryButton>
                                     </Link>
                                 )}
                                 <Link
                                     href={route('posts.index')}
                                     className="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
                                 >
-                                    Back to Top
+                                    トップへ戻る
                                 </Link>
                             </div>
                         </div>
