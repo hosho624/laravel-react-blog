@@ -38,6 +38,6 @@ class CommentController extends Controller
     {
         $this->commentService->createComment($post, $request->validated(), Auth::user());
 
-        return back();
+        return redirect()->route('posts.show', $post->id);
     }
 }

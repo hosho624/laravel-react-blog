@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use Illuminate\Support\Collection;
 use App\Repositories\PostRepository;
 use App\Repositories\TagRepository;
 use App\Repositories\PostImageRepository;
@@ -56,6 +57,27 @@ class PostService
     public function getPublicPosts(Request $request)
     {
         return $this->postRepository->getPublicPostsWithSearch($request->input('search'));
+    }
+
+    /**
+     * 全ての投稿を取得します。
+     *
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getAllPosts(): \Illuminate\Support\Collection
+    {
+        return $this->postRepository->getAll();
+    }
+
+    /**
+     * 特定のユーザーの投稿を全て取得します。
+     *
+     * @param User $user
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getUserPosts(User $user): \Illuminate\Support\Collection
+    {
+        return $this->postRepository->getByUser($user->id);
     }
 
     /**
@@ -112,6 +134,7 @@ class PostService
     public function deletePost(Post $post): void
     {
         $this->postRepository->delete($post);
+        $this->postImageRepository->deleteByPostId($post->id);
     }
 
     /**
@@ -179,7 +202,7 @@ class PostService
         $currentImageIds = $post->images->pluck('id')->toArray();
         $imagesToDelete = array_diff($currentImageIds, $existingImageIds);
         foreach ($imagesToDelete as $imageId) {
-            $this->postImageRepository->delete($post, $imageId);
+            $this->postImageRepository->deleteByPostId($imageId);
         }
 
         // 新しい画像を追加

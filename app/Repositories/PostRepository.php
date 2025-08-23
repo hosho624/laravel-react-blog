@@ -8,8 +8,32 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
+use App\Models\Tag;
+use Illuminate\Support\Collection;
+
 class PostRepository
 {
+    /**
+     * 全ての投稿を取得します。
+     *
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getAll(): Collection
+    {
+        return Post::all();
+    }
+
+    /**
+     * 特定のユーザーの投稿を全て取得します。
+     *
+     * @param int $userId
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getByUser(int $userId): Collection
+    {
+        return Post::where('user_id', $userId)->get();
+    }
+
     /**
      * 公開されている投稿を検索し、ページネートして取得します。
      *
@@ -64,15 +88,16 @@ class PostRepository
      *
      * @param Post $post
      * @param array $data
-     * @return bool
+     * @return Post
      */
-    public function update(Post $post, array $data): bool
+    public function update(Post $post, array $data): Post
     {
-        return $post->update([
+        $post->update([
             'title' => $data['title'],
             'body' => $data['body'],
             'status' => $data['status'],
         ]);
+        return $post; // Return the updated post
     }
 
     /**
@@ -90,11 +115,16 @@ class PostRepository
      * 投稿にタグを同期します。
      *
      * @param Post $post
-     * @param array $tagIds
+     * @param array $tagNames
      * @return array
      */
-    public function syncTags(Post $post, array $tagIds): array
+    public function syncTags(Post $post, array $tagNames): array
     {
+        $tagIds = [];
+        foreach ($tagNames as $tagName) {
+            $tag = Tag::firstOrCreate(['name' => $tagName]);
+            $tagIds[] = $tag->id;
+        }
         return $post->tags()->sync($tagIds);
     }
 

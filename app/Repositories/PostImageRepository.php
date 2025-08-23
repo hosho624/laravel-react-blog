@@ -38,4 +38,15 @@ class PostImageRepository
         }
         return false;
     }
+
+    /**
+     * 投稿IDに基づいて画像を削除します（ソフトデリート）。
+     *
+     * @param int $postId
+     * @return void
+     */
+    public function deleteByPostId(int $postId): void
+    {
+        PostImage::where('post_id', $postId)->delete();
+    }
 }
